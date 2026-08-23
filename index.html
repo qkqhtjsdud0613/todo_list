@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 하루 | 할 일 & 영양제 관리</title>
+  <!-- Google Fonts (Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Confetti library for completion celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <i class="fa-solid fa-leaf"></i>
+          </div>
+          <div class="logo-text">
+            <h1>오늘의 하루</h1>
+            <p class="subtitle">건강하고 생산적인 하루를 위한 데일리 매니저</p>
+          </div>
+        </div>
+        
+        <!-- Live Clock & Date -->
+        <div class="datetime-card">
+          <div class="date-badge" id="current-date">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span id="date-text">2026년 8월 23일 일요일</span>
+          </div>
+          <div class="time-display" id="current-time">
+            <i class="fa-regular fa-clock"></i>
+            <span id="time-text">14:30:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="todo-tab" id="tab-todo-btn">
+          <i class="fa-solid fa-list-check"></i>
+          <span>할 일 관리</span>
+          <span class="tab-badge" id="todo-badge">0</span>
+        </button>
+        <button class="tab-btn" data-tab="supplement-tab" id="tab-supplement-btn">
+          <i class="fa-solid fa-pills"></i>
+          <span>영양제 관리</span>
+          <span class="tab-badge" id="supplement-badge">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-content">
+
+      <!-- ================= TODO SECTION ================= -->
+      <section class="tab-content active" id="todo-tab">
+        <!-- Todo Summary / Progress Card -->
+        <div class="dashboard-card todo-progress-card">
+          <div class="card-header-compact">
+            <div class="dashboard-title">
+              <i class="fa-solid fa-chart-pie highlight-icon"></i>
+              <h2>오늘 할 일 진행률</h2>
+            </div>
+            <span class="progress-ratio" id="todo-progress-ratio">0 / 0 완료</span>
+          </div>
+          
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="todo-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="progress-details">
+            <span class="progress-percentage" id="todo-progress-percent">0% 달성</span>
+            <span class="progress-encouragement" id="todo-encouragement">오늘도 힘차게 시작해봐요! ✨</span>
+          </div>
+        </div>
+
+        <!-- Controls Toolbar -->
+        <div class="toolbar">
+          <!-- Filters -->
+          <div class="filter-group">
+            <button class="filter-chip active" data-filter="all">전체</button>
+            <button class="filter-chip" data-filter="active">진행 중</button>
+            <button class="filter-chip" data-filter="completed">완료됨</button>
+          </div>
+
+          <div class="category-filter-wrap">
+            <select id="todo-category-filter" class="custom-select">
+              <option value="all">모든 카테고리</option>
+              <option value="업무">💼 업무</option>
+              <option value="공부">📚 공부</option>
+              <option value="일상">🏠 일상</option>
+              <option value="건강">💪 건강</option>
+              <option value="취미">🎨 취미</option>
+              <option value="기타">📌 기타</option>
+            </select>
+          </div>
+
+          <!-- Add Button -->
+          <button class="btn btn-primary add-main-btn" id="open-add-todo-btn">
+            <i class="fa-solid fa-plus"></i>
+            <span>새 할 일 추가</span>
+          </button>
+        </div>
+
+        <!-- Todo List Container -->
+        <div class="list-container" id="todo-list-container">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="todo-empty-state">
+          <div class="empty-icon"><i class="fa-regular fa-clipboard"></i></div>
+          <h3>등록된 할 일이 없습니다</h3>
+          <p>새로운 할 일을 추가하고 오늘 하루를 계획해보세요!</p>
+          <button class="btn btn-primary-light" id="empty-add-todo-btn">
+            <i class="fa-solid fa-plus"></i> 할 일 추가하기
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= SUPPLEMENT SECTION ================= -->
+      <section class="tab-content" id="supplement-tab">
+        <!-- Supplement Today Progress Card -->
+        <div class="dashboard-card supplement-progress-card">
+          <div class="card-header-compact">
+            <div class="dashboard-title">
+              <i class="fa-solid fa-heart-pulse highlight-icon supplement-color"></i>
+              <h2>오늘의 영양제 복용 현황</h2>
+            </div>
+            <span class="progress-ratio" id="supplement-progress-ratio">0 / 0 복용 완료</span>
+          </div>
+          
+          <div class="progress-bar-container">
+            <div class="progress-bar supplement-bar" id="supplement-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="progress-details">
+            <span class="progress-percentage" id="supplement-progress-percent">0% 복용</span>
+            <span class="progress-encouragement" id="supplement-encouragement">잊지 말고 건강을 챙겨주세요! 🌿</span>
+          </div>
+        </div>
+
+        <!-- Sub Tab / Action Toolbar -->
+        <div class="toolbar">
+          <div class="sub-tab-group">
+            <button class="sub-tab-btn active" id="subtab-today-btn" data-subtab="today">
+              <i class="fa-solid fa-calendar-day"></i> 오늘 챙길 영양제
+            </button>
+            <button class="sub-tab-btn" id="subtab-all-btn" data-subtab="all">
+              <i class="fa-solid fa-table-list"></i> 전체 영양제 목록 (<span id="all-supp-count">0</span>)
+            </button>
+          </div>
+
+          <button class="btn btn-primary supplement-btn add-main-btn" id="open-add-supp-btn">
+            <i class="fa-solid fa-plus"></i>
+            <span>새 영양제 등록</span>
+          </button>
+        </div>
+
+        <!-- VIEW 1: Today's Supplements (Pending vs Completed) -->
+        <div id="supplement-today-view" class="subtab-view active">
+          <!-- Pending Section -->
+          <div class="supplement-section">
+            <div class="section-badge-header pending-header">
+              <i class="fa-solid fa-hourglass-half"></i>
+              <h3>아직 복용하지 않은 영양제</h3>
+              <span class="section-count" id="pending-count">0</span>
+            </div>
+            <div class="supplement-grid" id="pending-supp-list">
+              <!-- Dynamically populated -->
+            </div>
+            <div class="empty-sub-state hidden" id="pending-empty">
+              <i class="fa-solid fa-circle-check"></i>
+              <p>오늘 복용할 영양제를 모두 섭취하셨습니다! 잘하셨어요 👏</p>
+            </div>
+          </div>
+
+          <!-- Completed Section -->
+          <div class="supplement-section">
+            <div class="section-badge-header completed-header">
+              <i class="fa-solid fa-circle-check"></i>
+              <h3>오늘 복용 완료한 영양제</h3>
+              <span class="section-count" id="completed-count">0</span>
+            </div>
+            <div class="supplement-grid" id="completed-supp-list">
+              <!-- Dynamically populated -->
+            </div>
+            <div class="empty-sub-state hidden" id="completed-empty">
+              <i class="fa-regular fa-clock"></i>
+              <p>아직 오늘 복용 완료한 영양제가 없습니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: All Registered Supplements -->
+        <div id="supplement-all-view" class="subtab-view">
+          <div class="supplement-grid" id="all-supp-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Global Empty State for Supplements -->
+        <div class="empty-state hidden" id="supp-empty-state">
+          <div class="empty-icon"><i class="fa-solid fa-capsules"></i></div>
+          <h3>등록된 영양제가 없습니다</h3>
+          <p>매일 챙겨 먹는 비타민과 영양제를 등록하고 건강 습관을 만들어보세요!</p>
+          <button class="btn btn-primary-light supplement-btn-light" id="empty-add-supp-btn">
+            <i class="fa-solid fa-plus"></i> 영양제 등록하기
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>💡 모든 데이터는 브라우저(LocalStorage)에 안전하게 자동 저장됩니다.</p>
+    </footer>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. TODO MODAL (Add / Edit) -->
+  <div class="modal-overlay" id="todo-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="todo-modal-title"><i class="fa-solid fa-pen-to-square"></i> 할 일 추가</h3>
+        <button class="modal-close-btn" data-close-modal="todo-modal" aria-label="닫기">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="todo-form" class="modal-form">
+        <input type="hidden" id="todo-id">
+        
+        <div class="form-group">
+          <label for="todo-title">할 일 제목 <span class="required">*</span></label>
+          <input type="text" id="todo-title" placeholder="무엇을 해야 하나요?" required maxlength="100">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="todo-date">날짜 <span class="required">*</span></label>
+            <input type="date" id="todo-date" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="todo-priority">중요도 <span class="required">*</span></label>
+            <select id="todo-priority" required>
+              <option value="high">🔴 높음</option>
+              <option value="medium" selected>🟡 보통</option>
+              <option value="low">🟢 낮음</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="todo-category">카테고리 <span class="required">*</span></label>
+          <select id="todo-category" required>
+            <option value="업무">💼 업무</option>
+            <option value="공부">📚 공부</option>
+            <option value="일상" selected>🏠 일상</option>
+            <option value="건강">💪 건강</option>
+            <option value="취미">🎨 취미</option>
+            <option value="기타">📌 기타</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="todo-memo">메모 (선택)</label>
+          <textarea id="todo-memo" rows="2" placeholder="추가 메모를 입력하세요 (선택 사항)"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="todo-modal">취소</button>
+          <button type="submit" class="btn btn-primary" id="todo-submit-btn">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. SUPPLEMENT MODAL (Add / Edit) -->
+  <div class="modal-overlay" id="supplement-modal">
+    <div class="modal-card">
+      <div class="modal-header supplement-modal-header">
+        <h3 id="supp-modal-title"><i class="fa-solid fa-pills"></i> 영양제 등록</h3>
+        <button class="modal-close-btn" data-close-modal="supplement-modal" aria-label="닫기">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="supplement-form" class="modal-form">
+        <input type="hidden" id="supp-id">
+
+        <div class="form-group">
+          <label for="supp-name">영양제 이름 <span class="required">*</span></label>
+          <input type="text" id="supp-name" placeholder="예: 오메가3, 비타민C, 루테인" required maxlength="50">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="supp-dosage">복용량 <span class="required">*</span></label>
+            <input type="text" id="supp-dosage" placeholder="예: 1캡슐, 2정, 1포" required maxlength="30">
+          </div>
+          <div class="form-group flex-1">
+            <label for="supp-time-type">복용 시간대 <span class="required">*</span></label>
+            <select id="supp-time-type" required>
+              <option value="아침 식전">🌅 아침 식전</option>
+              <option value="아침 식후" selected>☀️ 아침 식후</option>
+              <option value="점심 식후">🍽️ 점심 식후</option>
+              <option value="저녁 식후">🌙 저녁 식후</option>
+              <option value="취침 전">🛌 취침 전</option>
+              <option value="수시로">💧 수시 복용</option>
+              <option value="직접입력">⏰ 시간 직접 입력</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Custom time input (hidden by default unless 직접입력 is selected) -->
+        <div class="form-group hidden" id="supp-custom-time-wrap">
+          <label for="supp-custom-time">상세 복용 시간</label>
+          <input type="time" id="supp-custom-time">
+        </div>
+
+        <!-- Days of week selector -->
+        <div class="form-group">
+          <label>복용 요일 <span class="required">*</span></label>
+          <div class="days-button-group">
+            <label class="day-btn-label">
+              <input type="checkbox" name="supp-day" value="1" checked>
+              <span>월</span>
+            </label>
+            <label class="day-btn-label">
+              <input type="checkbox" name="supp-day" value="2" checked>
+              <span>화</span>
+            </label>
+            <label class="day-btn-label">
+              <input type="checkbox" name="supp-day" value="3" checked>
+              <span>수</span>
+            </label>
+            <label class="day-btn-label">
+              <input type="checkbox" name="supp-day" value="4" checked>
+              <span>목</span>
+            </label>
+            <label class="day-btn-label">
+              <input type="checkbox" name="supp-day" value="5" checked>
+              <span>금</span>
+            </label>
+            <label class="day-btn-label">
+              <input type="checkbox" name="supp-day" value="6" checked>
+              <span>토</span>
+            </label>
+            <label class="day-btn-label">
+              <input type="checkbox" name="supp-day" value="0" checked>
+              <span>일</span>
+            </label>
+          </div>
+          <div class="quick-day-select">
+            <button type="button" class="quick-btn" id="btn-select-all-days">매일</button>
+            <button type="button" class="quick-btn" id="btn-select-weekdays">평일만 (월~금)</button>
+            <button type="button" class="quick-btn" id="btn-select-weekends">주말만 (토·일)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="supp-memo">메모 (선택)</label>
+          <input type="text" id="supp-memo" placeholder="예: 공복에 복용 권장, 물 많이 마시기">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="supplement-modal">취소</button>
+          <button type="submit" class="btn btn-primary supplement-btn" id="supp-submit-btn">등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. CONFIRM DELETE MODAL -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header delete-modal-header">
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> 삭제 확인</h3>
+        <button class="modal-close-btn" data-close-modal="delete-modal" aria-label="닫기">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-message">정말 삭제하시겠습니까?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="delete-modal">취소</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Custom JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
